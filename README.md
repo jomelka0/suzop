@@ -1,77 +1,52 @@
-# suzop — VPN-клиент подписок и ключей
+<h1 align="center">Suzop VPN</h1>
 
-**Flutter-приложение для Android и iOS.** Импорт подписок и ключей всех
-форматов, реальный TCP-пинг серверов, «небесный» интерфейс с жидким
-стеклом, три раздела со свайпами.
+<p align="center">
+  VPN-клиент для Android 8.0 и новее<br>
+  Подключайте свои серверы, сравнивайте пинг и выбирайте, какие приложения работают через VPN.
+</p>
 
-## Что работает полностью
+<p align="center">
+  <strong><a href="https://github.com/jomelka0/suzop/releases/latest/download/app-arm64-v8a-release.apk">Скачать APK для Android · ARM64</a></strong>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/jomelka0/suzop/releases/latest/download/app-universal-release.apk">Универсальный APK</a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/jomelka0/suzop/releases/latest">Другие APK и список изменений</a>
+</p>
 
-- Парсинг ключей vless:// vmess:// trojan:// ss:// (SIP002 + legacy)
-- Загрузка подписок по URL (base64 или plain-список)
-- Реальный TCP-пинг всех серверов из приложения (dart:io)
-- UI: 3 раздела со свайпами (Серверы / Подписка / Настройки)
-- Кнопка просто зеленеет при подключении (без анимаций)
-- Кнопка уезжает вверх при скролле вниз и возвращается
-- Мини-статистика: время / скорость / объём данных
-- Жидкое стекло: BackdropFilter + слоистые градиенты
-- Сохранение подписок и серверов между запусками
+Для большинства современных телефонов подходит **ARM64**. Если не знаете, какой файл выбрать, скачайте универсальный APK. Для подключения понадобится **своя подписка или ключ** от VPN-провайдера.
 
-## Что требует нативного ядра
+## Как выглядит Suzop
 
-- Реальный VPN-туннель на Android: нужно добавить ядро
-  (libcore / Xray-core / sing-box .aar или wireguard-android) и
-  прокинуть fd + конфиг — каркас в SuzopVpnService.kt готов.
-- iOS: нужен Mac + Network Extension + аккаунт Apple Developer.
-  Мост suzop/vpn совместим — реализуется в Swift.
-- Kill Switch, split tunneling, автоподключение — переключатели
-  в UI готовы, логика в нативной части (roadmap в комментариях).
+<p align="center">
+  <a href="docs/screenshots/charts.png"><img src="docs/screenshots/charts.png" width="31%" alt="Графики скорости и задержки VPN за последние 30 секунд"></a>
+  &nbsp;
+  <a href="docs/screenshots/routes.png"><img src="docs/screenshots/routes.png" width="31%" alt="Маршрутизация по правилам и готовые группы сервисов"></a>
+  &nbsp;
+  <a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="31%" alt="Настройки туннеля, сетевого стека и MTU"></a>
+</p>
 
-## Как собрать
+## Первое подключение
 
-1. Установи Flutter SDK (flutter.dev) и Android Studio (Android SDK).
-2. `flutter create . --org ai.suzop --project-name suzop` в папке
-   проекта, затем скопируй файлы из архива поверх.
-3. Положи android-файлы в android/app/src/main/... по путям.
-4. Подключи телефон или открой эмулятор:
+1. Установите APK и откройте Suzop.
+2. Нажмите **+ Подписка**. Вставьте ссылку или ключ, отсканируйте QR-код камерой или выберите его из галереи.
+3. Выберите сервер и нажмите **Подключить**. При первом запуске подтвердите запрос Android на создание VPN-подключения.
+4. Дождитесь статуса **Защищено**. Он появится, когда приложение получит ответ через VPN.
 
-```bash
-flutter pub get
-flutter run
-```
+Поддерживаются VLESS с Reality, VMess, Trojan, Shadowsocks и Hysteria2.
 
-Сборка APK:
+## Что можно настроить
 
-```bash
-flutter build apk --release
-```
+- **Выбор сервера.** Кнопка «Пинг» проверяет серверы из подписок. Для сортировки по задержке нажмите «По умолч.» и выберите «Пинг ↑». Можно также включить автовыбор.
+- **Маршруты.** Можно направить весь трафик через VPN или задать правила для отдельных приложений и сайтов. Для видео, нейросетей, соцсетей и игр есть готовые группы сервисов.
+- **Графики.** Следите за скоростью, задержкой и расходом трафика. В этом же разделе можно проверить доступность YouTube, ChatGPT, Discord и других сервисов.
+- **Быстрый доступ.** Добавьте кнопку Suzop в шторку Android или виджет на главный экран, чтобы включать VPN без запуска приложения.
 
-Готовый APK: build/app/outputs/flutter-apk/app-release.apk
+> **Почему вместо пинга прочерк?** Пинг на главной измеряется через VPN. Если туннель отключён или проверка не получила ответа, Suzop скрывает прошлый результат. При статусе «Нет ответа» проверьте сеть и подписку или выберите другой сервер.
 
-## Структура
+## Обновления
 
-```
-suzop/
-├── pubspec.yaml
-├── README.md
-├── .gitignore
-├── lib/
-│   ├── main.dart
-│   ├── root_shell.dart
-│   ├── state.dart
-│   ├── theme.dart
-│   ├── core/   (models, parsers, ping, subscription_fetch, vpn_bridge)
-│   └── ui/     (servers_page, subscription_page, settings_page)
-└── android/app/src/main/
-    ├── AndroidManifest.xml
-    └── kotlin/ai/suzop/app/  (MainActivity, VpnController, SuzopVpnService)
-```
+Начиная с версии **3.3.3**, Suzop при запуске проверяет [релизы на GitHub](https://github.com/jomelka0/suzop/releases). Когда выходит новая версия, приложение предлагает скачать подходящий APK. Перед установкой Suzop проверяет файл и его подпись, а Android запрашивает подтверждение.
 
-## Дальнейшие шаги до «как Happ / Shadowrocket»
+Проверить вручную можно в разделе **Настройки → Обновление приложения (GitHub) → Проверить**.
 
-1. Добавить ядро (рекомендация: sing-box — VLESS+VMess+Trojan+SS+WG
-   одним движком, или libcore).
-2. Реализовать startTunnel(): parseConfig(link) → запуск ядра → protect(fd).
-3. Kill Switch: блокировать трафик при обрыве.
-4. Split tunneling: выбор приложений → Builder.addApplication.
-5. Автовыбор сервера: сортировка по TCP-ping.
-6. iOS: Swift-адаптер Network Extension поверх тех же каналов.
+Если у вас версия 3.3.0–3.3.2, установите [последний APK](https://github.com/jomelka0/suzop/releases/latest) поверх приложения. Удалять Suzop и заново добавлять подписки не нужно.
